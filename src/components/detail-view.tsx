@@ -1,0 +1,32 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowUpRight, Check, Plus, ChevronDown, Camera, Sparkles } from "lucide-react";
+import { services, packages, gallery, type Service, type Package } from "@/lib/studio";
+import { AddButton, useSelection } from "./providers";
+import { Breadcrumb, Reveal } from "./ui";
+import { ServiceCard, PackageCard } from "./cards";
+import { BookingCTA } from "./home-sections";
+
+function Customization({ id, kind, options }: { id: string; kind: "service" | "package"; options: string[] }) {
+  const { selections, toggle, setOptions } = useSelection();
+  const selection = selections.find(s => s.key === id);
+  return <div className="customization-options">{options.map(option => <button key={option} className={selection?.options.includes(option) ? "selected" : ""} onClick={() => { if (!selection) toggle(id, kind); setOptions(id, selection?.options.includes(option) ? selection.options.filter(o => o !== option) : [...(selection?.options || []), option]); }}>{selection?.options.includes(option) ? <Check size={15} /> : <Plus size={15} />}{option}</button>)}</div>;
+}
+
+export default function DetailView({ service, item }: { service?: Service; item?: Package }) {
+  const data = service || item!;
+  const kind = service ? "service" : "package";
+  const { selections, toggle } = useSelection();
+  const selected = selections.some(s => s.key === data.slug);
+  const related = service ? services.filter(s => s.slug !== service.slug).slice(0, 3) : packages.filter(p => p.slug !== item!.slug).slice(0, 3);
+  const galleryItems = [...gallery.filter(g => g.image === data.image), ...gallery.filter(g => g.image !== data.image && (g.category === (service?.category || "Weddings")))].slice(0, 3);
+  if (galleryItems.length < 3) galleryItems.push(...gallery.filter(g => !galleryItems.some(i => i.id === g.id)).slice(0, 3 - galleryItems.length));
+  return <main><section className="detail-hero"><img className="detail-hero-image" src={data.image} alt={`${data.title} — editorial inspiration`} fetchPriority="high" /><div className="detail-hero-shade" /><div className="container detail-hero-content"><Breadcrumb items={[{ label: service ? "Services" : "Packages", href: service ? "/services" : "/packages" }, { label: data.title }]} /><span className="eyebrow">{service ? "A JHA JEE PHOTOGRAPHY EXPERIENCE" : "THE JHA JEE COLLECTION"}</span><h1>{data.title}</h1><p>{service?.short || item?.subtitle}</p><div className="hero-actions"><Link href={`/contact?${kind}=${data.slug}`} className="button button-gold" onClick={() => { if (!selected) toggle(data.slug, kind); }}>Request a Quote <ArrowUpRight size={17} /></Link><AddButton id={data.slug} kind={kind} className="button button-outline" /></div></div><span className="detail-image-credit">EDITORIAL INSPIRATION · NOT STUDIO CLIENT WORK</span></section>
+    <section className="section-pad"><div className="container detail-grid"><Reveal><span className="eyebrow"><i />THOUGHTFULLY CRAFTED</span><h2>{service ? "More than a moment." : "A collection, made for you."}<br /><em>{service ? "A story, beautifully told." : "Every detail, considered."}</em></h2><p className="detail-description">{data.description}</p><div className="detail-highlights">{(service?.highlights || item?.features || []).map(h => <div key={h}><Check size={18} /><span>{h}</span></div>)}</div></Reveal><Reveal className="detail-customize"><Sparkles size={27} strokeWidth={1} /><h3>Make it your own.</h3><p>Choose the details that matter to you. We’ll discuss scope, availability, and a personal quote.</p><Customization id={data.slug} kind={kind} options={data.customization} /><div className="detail-price"><span>YOUR EXPERIENCE, YOUR QUOTE</span><strong>Request Custom Quote</strong><small>No fixed prices. No payment required to enquire.</small></div><AddButton id={data.slug} kind={kind} className="button button-gold" /></Reveal></div></section>
+    {item && <section className="included-section"><div className="container"><span className="eyebrow">WHAT’S IN YOUR COLLECTION</span><h2>Thoughtfully brought <em>together.</em></h2><div className="included-services">{item.serviceSlugs.map(slug => { const s = services.find(s => s.slug === slug)!; return <Link href={`/services/${s.slug}`} key={s.slug}><Camera size={22} strokeWidth={1} /><div><h3>{s.title}</h3><p>{s.short}</p></div><ArrowUpRight size={20} /></Link>; })}</div></div></section>}
+    <section className="detail-gallery section-pad"><div className="container"><div className="section-heading"><div><span className="eyebrow"><i />THE VISUAL DIRECTION</span><h2>A little <em>inspiration.</em></h2></div><span className="muted">Curated reference imagery, not studio client work.</span></div><div className="detail-gallery-grid">{galleryItems.map(g => <a href={g.source} target="_blank" rel="noreferrer" key={g.id}><img src={g.image} alt={`${g.title} — inspiration by ${g.credit}`} loading="lazy" /><span>{g.credit} ↗</span></a>)}</div></div></section>
+    {service && <section className="faq-section section-pad"><div className="container faq-grid"><div><span className="eyebrow"><i />A LITTLE CLARITY</span><h2>Good questions.<br /><em>Thoughtful answers.</em></h2><p>Have something else in mind? We’d love to hear it.</p><Link href="/contact" className="text-link">Let’s Talk <ArrowUpRight size={17} /></Link></div><div className="faq-list">{[...service.faq, { question: "How do pricing and deliverables work?", answer: "We provide a custom quote based on your date, location, coverage, and preferences. All deliverables, timelines, and terms are agreed in writing before you confirm." }].map(faq => <details key={faq.question}><summary>{faq.question}<ChevronDown size={18} /></summary><p>{faq.answer}</p></details>)}</div></div></section>}
+    <section className="related-section section-pad"><div className="container"><div className="section-heading"><div><span className="eyebrow"><i />EXPLORE A LITTLE MORE</span><h2>{service ? "More ways to tell" : "More collections to"} <em>your story.</em></h2></div><Link href={service ? "/services" : "/packages"} className="text-link">View All <ArrowUpRight size={17} /></Link></div><div className="cards-grid">{service ? related.map((s, i) => <ServiceCard key={s.slug} service={s as Service} index={i} />) : related.map((p, i) => <PackageCard key={p.slug} item={p as Package} index={i} />)}</div></div></section><BookingCTA />
+  </main>;
+}

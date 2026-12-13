@@ -1,0 +1,9 @@
+import Link from "next/link";
+import { ArrowUpRight, MapPin, Phone, MessageCircle } from "lucide-react";
+import { Instagram } from "./icons";
+import { studio, services } from "@/lib/studio";
+import { Logo } from "./header";
+
+export default function Footer() {
+  return <footer className="site-footer"><div className="container footer-main"><div className="footer-brand"><Logo footer /><p>Thoughtfully captured.<br />Beautifully remembered.</p><a className="text-link" href={studio.instagramUrl} target="_blank" rel="noreferrer"><Instagram size={17} />{studio.instagram}<ArrowUpRight size={15} /></a></div><div><h3>Explore</h3><Link href="/">Home</Link><Link href="/services">Our Services</Link><Link href="/portfolio">Portfolio</Link><Link href="/packages">Packages</Link><Link href="/#about">About the Studio</Link></div><div><h3>Experiences</h3>{services.slice(0, 5).map(s => <Link key={s.slug} href={`/services/${s.slug}`}>{s.title}</Link>)}<Link href="/services">View All Services <ArrowUpRight size={13} /></Link></div><div className="footer-contact"><h3>Let’s connect</h3><a href={`tel:${studio.phoneRaw}`}><Phone size={15} />{studio.phone}</a><a href={studio.mapsUrl} target="_blank" rel="noreferrer"><MapPin size={17} />{studio.address}</a><a href={`https://wa.me/${studio.phoneRaw.replace("+", "")}?text=${encodeURIComponent("Hello Jha Jee Photowale Studio! I would love to discuss a photography experience.")}`} target="_blank" rel="noreferrer"><MessageCircle size={16} />Chat on WhatsApp <ArrowUpRight size={14} /></a><Link href="/contact" className="text-link">Plan your experience <ArrowUpRight size={15} /></Link></div></div><div className="container footer-bottom"><p>© {new Date().getFullYear()} {studio.name}. All rights reserved.</p><p>Made for moments that matter.</p><a href="#top">Back to top ↑</a></div></footer>;
+}
